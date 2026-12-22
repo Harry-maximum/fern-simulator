@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>铁王座 · 实株与建模对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ec;color:#18342b;font:15px/1.6 system-ui,sans-serif}
+main{margin:auto;max-width:1570px;padding:20px 3.4vw 32px}header,nav,.cap,.end{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} h1{margin:0;font-size:clamp(22px,2.1vw,36px);font-weight:570;letter-spacing:.025em}small,b{font-size:12px;letter-spacing:.1em}small{color:#597064} nav{margin:15px 0 11px;border-top:1px solid #d1d9ce;padding-top:12px}button{border:0;border-radius:6px;padding:8px 14px;background:#e3e8de;color:inherit;cursor:pointer;font:inherit;font-size:14px}button[aria-pressed=true]{background:#1d473a;color:white}button:hover{box-shadow:inset 0 0 0 1px #759282}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+section{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin:0 auto;max-width:calc((100vh - 273px)*.64 * var(--n,3) + 28px);min-width:min(100%,calc(257px * var(--n,3)))}
+figure{margin:0}.frame{position:relative;overflow:hidden;aspect-ratio:23/36;border-radius:4px;background:#203830;isolation:isolate;color:#f9fff4}
+img,svg{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--mag,1));transform-origin:top left;transition:transform .33s ease}
+svg{display:none;pointer-events:none}.guides svg{display:block}figcaption{margin:4px 0 8px;font-size:14px}.frame p{padding:22px;font-size:14px}.frame a{color:#e8edbe}a{color:#406d54}#tip{font-size:15px;margin:16px 0 6px;font-weight:540}.end{margin-top:3px;font-size:13px;color:#55685f}#mix{accent-color:#25523a}label{cursor:pointer;font-size:14px}input{vertical-align:middle;accent-color:#1d473a}#cuts{display:flex;gap:13px;align-items:center} [hidden]{display:none!important}
+@media(max-width:740px){main{padding:17px 15px}section{gap:6px;min-width:0;max-width:none}figcaption{font-size:12px}figcaption small{display:none}button{font-size:12px;padding:6px 9px}.end{font-size:12px}.frame{border-radius:2px}header small{display:none}}
+</style>
+<main>
+<header><h1>澳银「铁王座」<span style="font-weight:350;color:#718077"> / 盾叶形态对照</span></h1><small>PLATYCERIUM VEITCHII · 02</small></header>
+<nav><div class="row" id="view"><button>整株</button><button>主冠尖</button><button>左侧分叉</button><button>盾基与毛被</button></div><div class="row" id="mode"><button>三图并排</button><button>实株与初版</button><button>实株与试作</button><button>叠图</button></div>
+<div id="cuts"><label><input id="lines" type="checkbox"> 参照线</label><label hidden id="slider">试作 <input type="range" min="0" max="100" id="mix" value="55"></label></div></nav>
+<section>
+<figure><figcaption class="cap">实株照片 <small>LDS²</small></figcaption><div class="frame"><p>照片需要联网。<br><a href="https://ldsfern.com/species/veitchii-iron-throne" target="_blank" rel="noreferrer">查看原图出处</a></p><img id="ref" alt="铁王座公开实株照片" src="https://niaohjjlathbmcnspdsa.supabase.co/storage/v1/object/public/seo-images/species/veitchii-iron-throne/cover-mx0qsyt1.webp" onerror="this.hidden=true"></div></figure>
+<figure><figcaption class="cap">初版 <small>M0.1</small></figcaption><div class="frame"><img alt="初版正面" src="m0.png"></div></figure>
+<figure><figcaption class="cap">试作稿 <small>M0.2</small></figcaption><div class="frame"><img id="new" alt="试作正面" src="register.png"></div></figure>
+</section>
+<div id="tip"></div>
+<div class="end"><span>初版第 76 天和试作第 115 天使用相同正交机位，按芽点对齐。试作未通过视觉验收。原图无标尺，比例按新盾高度估定，景深与光色未标定。</span><a href="https://ldsfern.com/species/veitchii-iron-throne" target="_blank" rel="noreferrer">实株照片来源 · 鹿的手手 LDS² ↗</a></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), panels=[...document.querySelectorAll('figure')], main=$('main')
+const copy=[
+'看冠尖与芽点之间的空隙。照片里左束斜展，中间留出深谷，主冠直立，右边是独立的角叶。',
+'主冠先形成深叉，上部再分出长短不同的侧指。指尖有钝齿，也有单独的细长尖。',
+'左侧几支先共用较宽的叶肉，再朝左上分开。细弓形裂片从后层穿过视线。',
+'盾基包住水苔，芽点附近偏奶白，向上渐转冷银。照片无法分辨每根星状毛。']
+const overlay=$('#new').cloneNode()
+overlay.id='fusion'
+panels[0].querySelector('.frame').append(overlay)
+for(const frame of document.querySelectorAll('.frame'))frame.insertAdjacentHTML('beforeend','<svg viewBox="0 0 460 720"><g stroke="#ffd57b" stroke-width="1.3" fill="none"><path stroke-dasharray="4 4" d="M0 513H460 M270 0V720 M0 379H460 M0 60H460"/><circle r="6" cx="270" cy="513"/><circle r="5" cx="254" cy="269"/><circle r="5" cx="111" cy="252"/><circle r="5" cx="342" cy="60"/></g></svg>')
+function picker(id,fn,i=0){
+ const buttons=[...$(id).querySelectorAll('button')]
+ buttons.forEach((b,j)=>b.onclick=()=>{buttons.forEach((e,k)=>e.setAttribute('aria-pressed',k===j));fn(j)})
+ buttons[i].click()
+}
+picker('#view',i=>{
+ const [z,x,y]=[[1,230,360],[2.35,255,194],[2.15,110,272],[2.45,213,526]][i]
+ main.style.setProperty('--mag',z)
+ main.style.setProperty('--dx',(50-100*x*z/460)+'%')
+ main.style.setProperty('--dy',(50-100*y*z/720)+'%')
+ $('#tip').textContent=copy[i]
+})
+picker('#mode',i=>{
+ panels[1].hidden=i===2||i===3
+ panels[2].hidden=i===1||i===3
+ $('section').style.setProperty('--n',i===0?3:i===3?1:2)
+ $('#slider').hidden=overlay.hidden=i!==3
+},location.hash==='#old'?1:0)
+$('#mix').oninput=e=>overlay.style.opacity=e.target.value/100
+overlay.style.opacity=.55
+$('#lines').onchange=e=>main.classList.toggle('guides',e.target.checked)
+</script>
+</html>
