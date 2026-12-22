@@ -1,8 +1,8 @@
 # 澳银观察室 · Fern Simulator
 
-> **2026-12-22 已归档** · [交接说明、历次渲染和素材候选](docs/handoff/README.md) · [M0.2 试验分支](https://github.com/Harry-maximum/fern-simulator/tree/codex/iron-throne-sculpt-v2)
+> **M0.2 外观试验，已停止** · [交接记录](docs/handoff/README.md) · [试作 GLB](gallery/Iron-Throne-experiment.glb) · [试作渲染](docs/handoff/views/register.png) · [M0.1 主分支](https://github.com/Harry-maximum/fern-simulator)
 >
-> 主分支保留 M0.1 的程序和样例。铁王座外观未通过验收，M0.2 试作未合入主程序。以下运行说明、录像和工程测试记录针对 M0.1。
+> 当前分支的命令行程序和报告使用 M0.2，样株默认为第 115 天。查看器默认值、下方录像、初版 GLB 和早期验收报告保留 M0.1 状态。两版存档不兼容。视觉验收未通过。
 
 用同一株鹿角蕨做两个平行实验。将时间拨到第 28 天，打开「并排对照」，选择「盾叶」，把灯面 PPFD 从 300 改到 75。左侧保留基准株，右侧会重放这片新盾叶的受光、资源分配和展开过程。切换亲本与同胞，能看到冠指长度、角叶宽度、分叉夹角和银白程度的变化。
 
@@ -53,7 +53,7 @@ python3 art/export.py build/f1 build/f1.glb
 |---|---:|---|
 | `--plant` | 0 | 0 高冠 A，1 宽叶 B，2 起为独立的 A × B 同胞 |
 | `--breeding` / `--seed` | 20261222 / 42 | 育种批次种子、个体微差与天气的公共起点，内部随机流分域 |
-| `--days` / `--detail` | 76 / 2 | 目标日 0–3650，几何档 1–5。`make sample` 指定档 3 |
+| `--days` / `--detail` | 115 / 2 | 目标日 0–3650，几何档 1–5。`make sample` 指定档 3 |
 | `--ppfd` / `--hours` / `--angle` | 300 / 12 / 0 | 灯面光量子通量密度、每日光期、灯相对板的水平夹角（度） |
 | `--diffuse` / `--weather` / `--rh` | 0.16 / 0 / 0.65 | 漫射比例、按日光照扰动幅度、相对湿度，均为比例 |
 | `--water` / `--interval` / `--dry` | 65 / 3 / 0 | 单次毫升、给水间隔天数、首次给水前的天数 |
@@ -76,7 +76,7 @@ make check-contact
 | 文件 | 负责的计算 |
 |---|---|
 | [genetics.hpp](core/genetics.hpp) | 两份片段、孢子和配子体、亲本来源、测试突变、表型潜力、稳定随机流 |
-| [surface.hpp](core/surface.hpp) · [shield.hpp](core/shield.hpp) · [mount.hpp](core/mount.hpp) | 共顶点叉口、贴合曲面与自由冠指、角叶扭转、背面孢子区、挂板及介质 |
+| [surface.hpp](core/surface.hpp) · [shield.hpp](core/shield.hpp) · [crown.hpp](core/crown.hpp) · [mount.hpp](core/mount.hpp) | 共顶点叉口、贴合曲面与自由冠指、角叶扭转、背面孢子区、挂板及介质 |
 | [capture.hpp](core/capture.hpp) · [growth.hpp](core/growth.hpp) | 固定受光几何、小时通量、日末资源限制与发育提交 |
 | [checkpoint.hpp](core/checkpoint.hpp) · [main.cpp](core/main.cpp) | 日末原子快照、输入校验、逐小时账和几何输出 |
 | [viewer.gd](client/viewer.gd) · [leaf.gdshader](client/leaf.gdshader) | Godot 交互、实时近似材质、配对观察和录像 |

@@ -31,7 +31,7 @@ scene.world = bpy.data.worlds.new("Atrium")
 scene.world.use_nodes = True
 world = scene.world.node_tree.nodes.get("Background")
 world.inputs[0].default_value = (.49, .59, .62, 1)
-world.inputs[1].default_value = .34
+world.inputs[1].default_value = .46
 
 def collection(label):
     obj = bpy.data.collections.new(label)
@@ -90,17 +90,43 @@ def material(name, base=None, rough=.76):
     size.operation = "MULTIPLY"
     size.inputs[1].default_value = (5., 1., .27) if name == "walnut" else (1., 1., 1.)
     link(coord.outputs["Object"], size.inputs[0])
-    speck = add("ShaderNodeTexNoise")
-    speck.inputs["Scale"].default_value = 126 if name == "walnut" else 183
-    speck.inputs["Detail"].default_value = 6
-    speck.inputs["Roughness"].default_value = .68
-    link(size.outputs[0], speck.inputs["Vector"])
-    mul = add("ShaderNodeMixRGB")
-    mul.blend_type = "MULTIPLY"
-    mul.inputs[0].default_value = .73 if name in ["walnut", "sphagnum"] else .46
-    link(pigment.outputs["Color"], mul.inputs[1])
-    link(speck.outputs["Fac"], mul.inputs[2])
-    color = mul.outputs[0]
+    def noise(scale, detail=4., rough=.62):
+        tex = add("ShaderNodeTexNoise")
+        tex.inputs["Scale"].default_value = scale
+        tex.inputs["Roughness"].default_value = rough
+        tex.inputs["Detail"].default_value = detail
+        link(size.outputs[0], tex.inputs["Vector"])
+        return tex.outputs["Fac"]
+    def ramp(socket, lo, hi, dark, light):
+        grad = add("ShaderNodeValToRGB")
+        grad.color_ramp.interpolation = "EASE"
+        for knot, pos, rgb in zip(grad.color_ramp.elements, (lo, hi), (dark, light)):
+            knot.position = pos
+            knot.color = (*rgb, 1.)
+        link(socket, grad.inputs[0])
+        return grad.outputs[0]
+    def modulate(colour, multiplier, weight):
+        node = add("ShaderNodeMixRGB")
+        node.blend_type = "MULTIPLY"
+        node.inputs[0].default_value = weight
+        link(colour, node.inputs[1])
+        link(multiplier, node.inputs[2])
+        return node.outputs[0]
+    coat = name == "shield_new" or name.startswith("antler")
+    fleck = noise(183 if coat else 105, 5., .61)
+    fine = noise(2950 if coat else 968, 2.)
+    fine_spots = ramp(fine, .36, .65, (.58, .63, .57), (1.06, 1.07, 1.07))
+    cloud = ramp(fleck, .34, .67, (.69,.736,.69) if coat else (.313,.31,.296), (1.,1.,1.))
+    color = modulate(pigment.outputs["Color"], cloud, .68 if coat else .91)
+    color = modulate(color, fine_spots, .58 if coat else .35)
+    if name == "shield_new":
+        # Open pores under the silvery mat. Large and small islands have
+        # different contrast, so zooming in reveals another scale of detail.
+        flake = ramp(noise(1093, 2.), .29, .54, (.64,.735,.63), (1.05,1.04,1.04))
+        color = modulate(color, flake, .37)
+    elif name.startswith("antler"):
+        flake = ramp(noise(401, 2.), .38, .50, (.079,.09,.075), (1.,1.,1.))
+        color = modulate(color, flake, .54)
     if name.startswith("antler"):
         geometry = add("ShaderNodeNewGeometry")
         mask = add("ShaderNodeMath")
@@ -113,23 +139,26 @@ def material(name, base=None, rough=.76):
         patch.inputs[2].default_value = (.227, .073, .015, 1.)
         color = patch.outputs[0]
     link(color, bs.inputs["Base Color"])
-    fine = add("ShaderNodeTexNoise")
-    fine.inputs["Scale"].default_value = 3850 if name != "sphagnum" else 890
-    fine.inputs["Detail"].default_value = 3.
-    link(size.outputs[0], fine.inputs["Vector"])
     bump = add("ShaderNodeBump")
-    bump.inputs["Distance"].default_value = .00017
-    bump.inputs["Strength"].default_value = .42
-    link(fine.outputs["Fac"], bump.inputs["Height"])
-    link(bump.outputs[0], bs.inputs["Normal"])
-    if name.startswith(("antler", "shield")):
-        bs.inputs["Sheen Weight"].default_value = .24
-        bs.inputs["Sheen Roughness"].default_value = .63
+    bump.inputs["Distance"].default_value = .000126 if coat else .00041
+    bump.inputs["Strength"].default_value = .49 if coat else .54
+    link(fine, bump.inputs["Height"])
+    relief = add("ShaderNodeBump")
+    relief.inputs["Distance"].default_value = .00045 if coat else .00096
+    relief.inputs["Strength"].default_value = .32
+    link(fleck, relief.inputs["Height"])
+    link(bump.outputs[0], relief.inputs["Normal"])
+    link(relief.outputs[0], bs.inputs["Normal"])
+    if coat or name == "shield_old":
+        bs.inputs["Sheen Weight"].default_value = .45 if coat else .07
+        bs.inputs["Sheen Roughness"].default_value = .62
+        bs.inputs["Specular IOR Level"].default_value = .2
+        bs.inputs["Sheen Tint"].default_value = (.813, .87, .84, 1)
         out = tree.nodes.get("Material Output")
         transmit = add("ShaderNodeBsdfTranslucent")
         link(color, transmit.inputs["Color"])
         mix = add("ShaderNodeMixShader")
-        mix.inputs[0].default_value = .18
+        mix.inputs[0].default_value = .22
         link(bs.outputs[0], mix.inputs[1])
         link(transmit.outputs[0], mix.inputs[2])
         link(mix.outputs[0], out.inputs[0])
@@ -195,7 +224,7 @@ for item in record["meshes"]:
     ob.data.materials.append(material(name))
     ob["one_sided_area_cm2"] = item["area"]*10000
     ob["organ_id"] = name
-    ob["provenance"] = "procedural / veitchii-m0.1"
+    ob["provenance"] = "procedural / veitchii-m0.2"
     if not quick and name not in ["walnut", "shield_old"]:
         hairs(name, p, f)
     if not mount:
@@ -218,9 +247,10 @@ def light(name, pos, watts, size, rgb):
     aim(o, pos, (0,-.05,.1))
     return o
 
-light("Window", (-.47,-.57,.72), 9, .53, (1.,.956,.82))
-light("Sky", (.56,-.37,.24), 5, .42, (.72,.846,1.))
-light("Edge", (.24,.18,.52), 11, .28, (1.,.944,.806))
+light("Window", (-.47,-.57,.72), 10.4, .53, (1.,.956,.82))
+light("Sky", (.56,-.37,.14), 4.3, .53, (.72,.846,1.))
+light("Edge", (.24,.18,.52), 10.2, .34, (1.,.944,.806))
+light("Leaf return", (-.09,-.46,-.22), 2.35, .44, (1.,.99,.85))
 camera = bpy.data.cameras.new("Plate 01")
 camera.type = "ORTHO"
 camera.clip_start = .001
@@ -229,23 +259,27 @@ studio.objects.link(cam)
 scene.camera = cam
 back = mesh("Slate",np.array([[-3,0,-3],[3,0,-3],[3,0,3],[-3,0,3]]),
             np.array([[0,1,2],[0,2,3]]),studio)
-back.data.materials.append(material("Graphite",(.023,.039,.035)))
+back.data.materials.append(material("Graphite",(.012,.026,.023)))
 scene["experiment"] = json.dumps(record, ensure_ascii=False)
 for view in views:
     specimen.hide_render = False
-    support.hide_render = view in ("fork","reverse","crown","shield")
+    support.hide_render = view in ("fork","reverse","crown","shield","macro","teeth","base")
     for ob in list(specimen.objects)+list(details.objects):
         ob.hide_render = ((view == "fork" and not ob.name.startswith("antler_0")) or
                           (view == "reverse" and not ob.name.startswith("antler_1")) or
-                          (view in ("crown","shield") and not ob.name.startswith("shield_new")))
+                          (view in ("crown","shield","macro","teeth","base") and not ob.name.startswith("shield_new")))
     pose = {
-        "portrait": ((.066,-.094,.14), (-.24,-1.,.14), .62, 1440, 1620),
-        "side": ((.066,-.102,.139), (.87,-.52,.2), .61, 1440, 1620),
-        "fork": ((.084,-.184,.191), (-.14,-1.,.42), .30, 1440, 1170),
-        "reverse": ((.082,-.121,.296), (.22,1.,-.11), .32, 1440, 1320),
-        "shield": ((-.04,-.045,.086), (-.08,-1.,.14), .444, 1200, 1600),
-        "crown": ((-.036,-.052,.185), (.09,-1.,.12), .29, 1440, 1200),
-        "front": ((.066,-.084,.14), (0.,-1.,.0), .61, 1440, 1620)
+        "register": ((0,-.074,.0948), (0,-1.,0), .432, 1380, 2160),
+        "portrait": ((.086,-.13,.098), (.135,-1.,.036), .562, 1950, 2070),
+        "side": ((.075,-.150,.098), (.88,-.62,.24), .605, 1690, 1800),
+        "fork": ((.166,-.213,.070), (.21,-1.,.62), .36, 1550, 1190),
+        "reverse": ((.073,-.111,.166), (.18,-1.,.04), .372, 1210, 1670),
+        "shield": ((-.027,-.051,.087), (-.12,-1.,.105), .421, 1510, 2110),
+        "crown": ((-.028,-.054,.183), (.04,-1.,.065), .226, 1900, 1810),
+        "macro": ((-.0146,-.086,.245), (-.40,-1.,.30), .019, 1790, 1310),
+        "teeth": ((.019,-.067,.218), (-.07,-1.,.148), .112, 1770, 1490),
+        "base": ((-.012,-.052,-.003), (.112,-1.,.069), .17, 1460, 1340),
+        "front": ((.079,-.096,.099), (0.,-1.,.0), .565, 1440, 1620)
     }[view]
     center, offset, camera.ortho_scale, w, h = pose
     aim(cam, Vector(center)+Vector(offset), center)

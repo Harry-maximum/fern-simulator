@@ -13,7 +13,7 @@ def export(source, output):
     rec = json.loads((source/"sample.json").read_text())
     assert rec["schema"]==1 and rec["meshes"]
     binary = bytearray()
-    doc = dict(asset={"version":"2.0", "generator":"fern-simulator 0.1"}, scene=0,
+    doc = dict(asset={"version":"2.0", "generator":"fern-simulator " + rec.get("rules", "FRN1")}, scene=0,
                scenes=[{"nodes":[]}], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[])
     def put(data, kind, width, bounds=False):
         # All offsets are four-byte aligned.
@@ -40,7 +40,8 @@ def export(source, output):
         pos, front, rear, uv = array("f"),array("f"),array("f"),array("f")
         for j in range(0,len(v),9):
             pos.extend(v[j:j+3])
-            c=v[j+3:j+6]
+            # HDR highlights remain in FRN1. glTF COLOR_0 requires [0, 1].
+            c=[min(1.,max(0.,x)) for x in v[j+3:j+6]]
             front.extend(c)
             mask=v[j+6]
             rear.extend(a*.87*(1-mask)+b*mask for a,b in zip(c,(.22,.069,.018)))

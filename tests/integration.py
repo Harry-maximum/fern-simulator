@@ -35,7 +35,7 @@ def write(label, records):
 
 def experiment(root):
     records, pairs, lookup = [], [], {}
-    for light, dry, n in itertools.product([75,300], [0,14], [0,120]):
+    for light, dry, n in itertools.product([75,300], [0,14,21], [0,120]):
         folder = root/"matrix"
         r = run(folder, "--days",28,"--ppfd",light,"--dry",dry,"--feed",n)
         assert r["genome"] == ["11101110","10110111"] and r["seed"] == 42
@@ -55,14 +55,18 @@ def experiment(root):
         pairs.append(dict(factor=("light","withhold","feed")[changed[0]],
                           a=str(a), b=str(b), **{k:round(lookup[b][k]-lookup[a][k],5)
                           for k in ("shield_cm2","antler_cm2","gross_mgC_sum","loss_peak","mobile_mgN")}))
-    assert len(pairs)==12
+    assert len(pairs)==24
     assert lookup[300,0,120]["shield_cm2"] > lookup[75,0,120]["shield_cm2"]
     assert lookup[300,0,120]["shield_cm2"] > lookup[300,14,120]["shield_cm2"]
     assert lookup[300,0,120]["shield_cm2"] > lookup[300,0,0]["shield_cm2"]
-    assert lookup[300,14,120]["loss_peak"] > .15
+    assert lookup[300,14,120]["loss_peak"] > lookup[300,0,120]["loss_peak"]
+    # Reduced transpiring area buffers the 14 d treatment. Keep it, and
+    # exercise the same severe-stress threshold with a separate longer dry run.
+    assert lookup[300,21,120]["loss_peak"] > .15
+    assert lookup[300,21,120]["shield_cm2"] < lookup[300,14,120]["shield_cm2"]
     write("factorial", records)
     write("pairs", pairs)
-    print("8 environments, 32 samples, 12 matched contrasts OK")
+    print("12 environments, 48 samples, 24 matched contrasts OK")
 
 def replay(root):
     opts = ["--plant",2,"--dry",14,"--seed",61,"--weather",.085]

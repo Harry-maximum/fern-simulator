@@ -47,8 +47,8 @@ def suite():
         return
     count=0
     binary = str(Path("build/fern").resolve())
-    cases = [(0,d,1) for d in range(77)]
-    cases += [(p,76,q) for p in range(4) for q in (2,3,5)]
+    cases = [(0,d,1) for d in range(116)]
+    cases += [(p,115,q) for p in range(4) for q in (2,3,5)]
     with tempfile.TemporaryDirectory() as tmp:
         for plant,day,level in cases:
             subprocess.run([binary, "--days",str(day),"--plant",str(plant),"--detail",str(level),

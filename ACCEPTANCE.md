@@ -1,4 +1,6 @@
-# 第一批验收 · 澳银“铁王座”
+# M0.1 历史工程验收 · 澳银“铁王座”
+
+> 本文的数值及报告链接对应 [M0.1 原始记录](https://github.com/Harry-maximum/fern-simulator/blob/f9bd52e9491a5f6f11c365632153c4124df1d532/ACCEPTANCE.md)。当前分支的 reports 目录已更新为 M0.2。试作测试范围见[交接说明](docs/handoff/README.md)。
 
 **工程验收通过，实株预测精度待验证。** 本批验证窗口从一个已有成熟叶的生长点开始。验收只覆盖以下四项。全部数值为程序输出，生理依据、跨种代理和未定参数见[科学说明](SCIENCE.md)。
 

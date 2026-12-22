@@ -11,7 +11,7 @@ namespace fs=std::filesystem;
 namespace {
 struct Options {
     Scenario env;
-    int days=76, detail=2, specimen=0;
+    int days=115, detail=2, specimen=0;
     Key seed=42, breeding=20261222;
     double angle=0;
     fs::path out="build/sample", resume;
@@ -82,7 +82,7 @@ void run(Options o) {
     Rig rig(g,o.angle);
     const auto& env=o.env;
     std::ostringstream key;
-    key<<std::setprecision(17)<<"FRN1 veitchii-m0.1 "<<o.seed<<' '<<o.specimen<<' '<<o.breeding;
+    key<<std::setprecision(17)<<"FRN1 veitchii-m0.2 "<<o.seed<<' '<<o.specimen<<' '<<o.breeding;
     for(double v:{o.angle,env.ppfd,env.humidity,env.water,env.feed,env.variability,env.diffuse,
                   double(env.hours),double(env.interval),double(env.skipDays)}) key<<' '<<v;
     Checkpoint snap;
@@ -121,7 +121,7 @@ void run(Options o) {
     }
     daily.close();trace.close();
     auto out=output(o.out/"sample.json");
-    out<<"{\n\"schema\":1,\"rules\":\"veitchii-m0.1\",\"calibrated\":false,\n"
+    out<<"{\n\"schema\":1,\"rules\":\"veitchii-m0.2\",\"calibrated\":false,\n"
        <<"\"plant\":\""<<p.id<<"\",\"clone\":\""<<p.clone<<"\",\"generation\":\""<<p.generation
        <<"\",\"donors\":[\""<<p.egg<<"\",\""<<p.sperm<<"\"],\"genome\":[\""<<bits(p.dna[0])
        <<"\",\""<<bits(p.dna[1])<<"\"],\"origins\":[";

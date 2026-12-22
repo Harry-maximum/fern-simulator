@@ -11,9 +11,10 @@ inline Mesh wood() {
         for(int i=0;i<=cols;i++) {
             double u=double(i)/cols,x=(u-.5)*.187;
             double t=790*x+1.34*sin(89*x+6*v)+.6*sin(115*x+v*12);
-            double grain=.69+.12*sin(t)+.082*cos(3.7*t)+.09*u01(37,Surface,i+cols*j);
+            double grain=.89+.083*sin(t)+.043*cos(3.7*t)+.09*u01(37,Surface,i+cols*j);
+            double wear=.59+.141*cos(122*x+v)+.139*sin(88*x-v*6)+.071*cos(t*1.38);
             double z=-std::max(0.,.002-std::min({.0935-std::abs(x),.058-y,y+.132}));
-            row.push_back(m.add({{x,y,z},Vec{.147,.073,.035}*grain,0,u,v}));
+            row.push_back(m.add({{x,y,z},blend({.321,.179,.125},{.695,.51,.442},wear)*grain,0,u,v}));
         }
         m.join(last,row);last=std::move(row);
     }
@@ -28,7 +29,7 @@ inline Mesh wood() {
         back.push_back(m.add(b));
     }
     m.join(back,edges);
-    int c=m.add({{0,0,-.012},{.09,.044,.02}});
+    int c=m.add({{0,0,-.012},{.365,.203,.154}});
     for(size_t i=1;i<back.size();i++)m.tri.push_back({c,back[i],back[i-1]});
     return m;
 }
@@ -38,11 +39,19 @@ inline Mesh medium(int detail) {
     for(int j=0;j<=n;j++) {
         Row row;
         for(int i=0;i<=n;i++) {
-            double x=(double(i)/n-.5)*.178,y=(double(j)/n-.5)*.18-.028;
+            double a=(2.*i/n-1), b=(2.*j/n-1);
+            double x=a*sqrt(1.-.486*b*b), y=b*sqrt(1.-.486*a*a);
+            double r=std::hypot(x,y),w=atan2(y,x);
+            double noise=1+smooth(.56,1.,r)*(.047*sin(12*w)+.025*sin(33*w+2)+.02*cos(67*w));
+            x=x*noise*.082;
+            y=y*noise*.079-.031;
             double t=u01(51,Surface,j*(n+1)+i);
-            double q=.45+.17*sin(x*237+y*194)+.12*cos(135*y-149*x);
-            auto colour=blend({.049,.039,.009},{.30,.242,.095},q*(.42+.75*t));
-            double z=dome(x,y)-.0009*(1-t);
+            double q=.39+.22*sin(x*237+y*194)+.17*cos(135*y-149*x);
+            double lump=.34+.13*cos(y*689+x*283)+.14*sin(x*692-y*917)+.36*t;
+            auto colour=blend({.027,.021,.011},{.185,.198,.052},q*(.19+1.2*t));
+            colour=blend(colour,{.516,.429,.257},smooth(.54,.88,lump)*(.27+.65*t));
+            double z=std::max(.0001,dome(x,y)-.0017*(1-t));
+            z+=smooth(.51,.97,r)*(.002+.021*lump+.003*sin(11*w))*(1.-smooth(.91,1.01,r));
             row.push_back(m.add({{x,y,z},colour}));
         }
         m.join(last,row);last=std::move(row);

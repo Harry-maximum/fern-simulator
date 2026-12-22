@@ -198,7 +198,7 @@ void morphology() {
             check((spore>0)==(i>=3),"spore mask");
         }
         check(high[2].forks==3 && high[2].tips==4,"Y count");
-        check(high[0].forks==5 && high[0].tips==13,"crown anatomy");
+        check(high[0].forks==12 && high[0].tips==17,"crown anatomy");
     }
     auto g=express(family(0),42);
     double last=0;
