@@ -1,0 +1,7 @@
+.DS_Store
+/build/
+/client/.godot/
+/client/*.uid
+/client/bin/
+__pycache__/
+*.blend[0-9]

@@ -1,0 +1,26 @@
+{
+  "PN": {
+    "estimated_from_plot": 1.7,
+    "model": 1.75528,
+    "linear": 1.9333333333333333,
+    "abs_error": 0.055279999999999996,
+    "linear_abs_error": 0.2333333333333334
+  },
+  "gs": {
+    "estimated_from_plot": 127,
+    "model": 128.382,
+    "linear": 130.0,
+    "abs_error": 1.382000000000005,
+    "linear_abs_error": 3.0
+  },
+  "fv_fm_baseline": {
+    "interpolation_mae": 0.013899999999999968,
+    "interpolation_rmse": 0.01906174178819974,
+    "week4_persistence_errors": [
+      0.007999999999999896,
+      0.09299999999999997
+    ]
+  },
+  "wandae_interaction": 3.6,
+  "iron_throne_genetic_or_growth_validation": null
+}

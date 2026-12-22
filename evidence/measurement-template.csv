@@ -1,0 +1,1 @@
+timestamp_iso,plant_id,clone_line_id,origin_evidence,organ_id,organ_type,phenophase,photo_id,view,scale_mm,ppfd_umol_m2_s,photoperiod_h,temp_C,rh_pct,mount_mass_g,irrigation_ml,drain_ml,ec_mS_cm,nitrogen_mg,projected_area_cm2,vein_length_mm,crown_height_mm,lamina_width_mm,fork_count,notes
